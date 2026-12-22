@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 
+import dev.entitymorph.compat.FirstPersonCompat;
 import dev.entitymorph.config.MorphConfig;
 import dev.entitymorph.gui.MorphEditorScreen;
 import dev.entitymorph.gui.MorphListScreen;
@@ -59,6 +60,8 @@ public final class EntityMorphClient implements ClientModInitializer {
 		});
 
 		ClientEntityEvents.ENTITY_UNLOAD.register(ShoulderTracker::onUnload);
+
+		FirstPersonCompat.init();
 
 		// Wolves carry the morphed entity's held item in their mouth, like foxes.
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

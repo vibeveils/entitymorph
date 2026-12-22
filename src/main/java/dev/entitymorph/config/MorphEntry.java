@@ -26,11 +26,16 @@ public final class MorphEntry {
 	public List<String> flags = new ArrayList<>();
 	/** Resize the morph to the real entity's hitbox height or eye height. */
 	public FitMode fit = FitMode.NONE;
+	/** Your own morph only: put the camera at the model's eye height instead of the player's. */
+	public boolean modelEyes = false;
+	/** Size multiplier for {@link FitMode#CUSTOM}, 1/16 to 16. */
+	public float scale = 1.0F;
 
 	public enum FitMode {
 		NONE("Normal size"),
 		HITBOX("Fit hitbox"),
-		EYES("Fit eye height");
+		EYES("Fit eye height"),
+		CUSTOM("Custom scale");
 
 		public final String label;
 
@@ -89,7 +94,7 @@ public final class MorphEntry {
 	}
 
 	public boolean isEmpty() {
-		return !hasModel() && !hasSkin() && !hasAppearance() && (arm == null || arm == ArmModel.AUTO) && (fit == null || fit == FitMode.NONE);
+		return !hasModel() && !hasSkin() && !hasAppearance() && (arm == null || arm == ArmModel.AUTO) && (fit == null || fit == FitMode.NONE) && !modelEyes;
 	}
 
 	/** Identity of everything that changes how the proxy is built (used to rebuild proxies on change). */
@@ -105,6 +110,8 @@ public final class MorphEntry {
 		e.arm = arm;
 		e.baby = baby;
 		e.fit = fit;
+		e.modelEyes = modelEyes;
+		e.scale = scale;
 		e.components = components == null ? new LinkedHashMap<>() : new LinkedHashMap<>(components);
 		e.flags = flags == null ? new ArrayList<>() : new ArrayList<>(flags);
 		return e;
@@ -118,6 +125,8 @@ public final class MorphEntry {
 		if (components == null) components = new LinkedHashMap<>();
 		if (flags == null) flags = new ArrayList<>();
 		if (fit == null) fit = FitMode.NONE;
+		if (!(scale > 0F)) scale = 1.0F; // also catches NaN
+		scale = Math.max(0.0625F, Math.min(16.0F, scale));
 	}
 
 	@Override
@@ -125,11 +134,11 @@ public final class MorphEntry {
 		if (!(o instanceof MorphEntry e)) return false;
 		return baby == e.baby && Objects.equals(model, e.model) && skinType == e.skinType
 				&& Objects.equals(skinValue, e.skinValue) && arm == e.arm
-				&& Objects.equals(components, e.components) && Objects.equals(flags, e.flags) && fit == e.fit;
+				&& Objects.equals(components, e.components) && Objects.equals(flags, e.flags) && fit == e.fit && modelEyes == e.modelEyes && Float.compare(scale, e.scale) == 0;
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(model, skinType, skinValue, arm, baby, components, flags, fit);
+		return Objects.hash(model, skinType, skinValue, arm, baby, components, flags, fit, modelEyes, scale);
 	}
 }

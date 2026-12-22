@@ -575,7 +575,9 @@ public final class MorphManager {
 		if (scaleAttr == null) return;
 		double target = 1.0;
 		MorphEntry.FitMode mode = e == null || e.fit == null ? MorphEntry.FitMode.NONE : e.fit;
-		if (mode != MorphEntry.FitMode.NONE) {
+		if (mode == MorphEntry.FitMode.CUSTOM) {
+			target = Math.max(0.0625, Math.min(16.0, e.scale));
+		} else if (mode != MorphEntry.FitMode.NONE) {
 			EntityDimensions srcDims = src.getDimensions(Pose.STANDING);
 			float base;
 			if (DragonAnimator.isDragon(d)) {

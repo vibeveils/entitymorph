@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -93,17 +94,17 @@ public class MorphEditorScreen extends Screen {
 		previewX0 = 10;
 		previewY0 = 36;
 		previewX1 = previewX0 + pw;
-		previewY1 = this.height - 34;
+		bottomY = this.height - 26;
+		previewY1 = bottomY - 4;
 
 		listX = previewX1 + 10;
 		listW = Math.max(120, Math.min(200, (int) (this.width * 0.28F)));
 		optX = listX + listW + 10;
 		optW = this.width - optX - 10;
-		bottomY = this.height - 26;
 
 		// ---- mob list (scrolling)
 		EditBox searchBox = new EditBox(this.font, listX, 36, listW, 18, Component.literal("Search mobs"));
-		searchBox.setHint(Component.literal("Search mobs…"));
+		searchBox.setHint(Component.literal("Search " + Math.max(0, allModels.size() - 1) + " mobs…"));
 		searchBox.setMaxLength(64);
 		searchBox.setValue(search);
 		searchBox.setResponder(s -> {
@@ -122,8 +123,8 @@ public class MorphEditorScreen extends Screen {
 		else modelList.reveal(draft.hasModel() ? draft.model : "");
 		addRenderableWidget(modelList);
 
-		// ---- bottom-anchored skin section
-		int rowC = bottomY - 24;
+		// ---- bottom-anchored skin section (the options column now runs the full height)
+		int rowC = bottomY;
 		int rowB = rowC - 24;
 		int rowA = rowB - 24;
 		statusY = rowA - 12;
@@ -133,14 +134,16 @@ public class MorphEditorScreen extends Screen {
 		lookTitleY = 36;
 		buildLookSection(lookTitleY + 12, statusY - 4);
 
-		// ---- bottom buttons
-		int bw = (optW - 8) / 3;
-		addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).pos(optX, bottomY).size(bw, 20).build());
+		// ---- Save / Reset / Cancel, tucked under the preview and mob list
+		int barX = previewX0;
+		int barW = listX + listW - barX;
+		int bw = (barW - 8) / 3;
+		addRenderableWidget(Button.builder(Component.literal("Save"), b -> save()).pos(barX, bottomY).size(bw, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Reset"), b -> reset())
-				.pos(optX + bw + 4, bottomY).size(bw, 20)
+				.pos(barX + bw + 4, bottomY).size(bw, 20)
 				.tooltip(Tooltip.create(Component.literal("Remove this entity's morph"))).build());
 		addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
-				.pos(optX + 2 * (bw + 4), bottomY).size(optW - 2 * (bw + 4), 20).build());
+				.pos(barX + 2 * (bw + 4), bottomY).size(barW - 2 * (bw + 4), 20).build());
 
 		changed();
 	}
@@ -148,7 +151,7 @@ public class MorphEditorScreen extends Screen {
 	// ------------------------------------------------------------------ look
 
 	private interface Item {
-		Button build(int x, int y, int w);
+		AbstractWidget build(int x, int y, int w);
 	}
 
 	private void buildLookSection(int top, int bottom) {
@@ -167,8 +170,30 @@ public class MorphEditorScreen extends Screen {
 					changed();
 					rebuildWidgets();
 				}).pos(x, y).size(w, 20)
-				.tooltip(Tooltip.create(Component.literal("Normal size, or scale the model so its height / eye height matches the real entity's hitbox")))
+				.tooltip(Tooltip.create(Component.literal("Normal size, scale the model so its height / eye height matches the real entity's hitbox, or pick your own scale")))
 				.build());
+		if (draft.hasModel() && draft.fit == MorphEntry.FitMode.CUSTOM) {
+			items.add((x, y, w) -> {
+				ScaleSlider slider = new ScaleSlider(x, y, w, draft.scale, s -> {
+					draft.scale = s;
+					changed();
+				});
+				slider.setTooltip(Tooltip.create(Component.literal("1/16× to 16× the model's normal size. Hitbox-based things (first person offset, Camera: Model eyes) follow it.")));
+				return slider;
+			});
+		}
+		if (draft.hasModel() && minecraft != null && target == minecraft.player) {
+			items.add((x, y, w) -> Button.builder(Component.literal("Camera: " + (draft.modelEyes ? "Model eyes" : "Player eyes")), b -> {
+						draft.modelEyes = !draft.modelEyes;
+						changed();
+						rebuildWidgets();
+					}).pos(x, y).size(w, 20)
+					.tooltip(Tooltip.create(Component.literal("See from the morph's eye height instead of a player's. Follows Size, Baby, crouching and swimming. Reach and aim still come from your real eyes.")))
+					.build());
+		} else if (draft.modelEyes && !draft.hasModel()) {
+			draft.modelEyes = false;
+			changed();
+		}
 
 		if (sample != null) {
 			List<Appearance.ComponentOption> comps = Appearance.componentsFor(model, sample);
@@ -416,8 +441,8 @@ public class MorphEditorScreen extends Screen {
 			graphics.centeredText(this.font, "Entity is gone", (previewX0 + previewX1) / 2, (previewY0 + previewY1) / 2, RED);
 		}
 		String modelLabel = draft.hasModel() ? MorphManager.displayName(draft.model) : "Original model";
-		graphics.centeredText(this.font, modelLabel, (previewX0 + previewX1) / 2, previewY1 + 6, WHITE);
-		graphics.text(this.font, Math.max(0, filtered.size() - 1) + " mobs", listX, previewY1 + 6, GREY);
+		modelLabel = this.font.plainSubstrByWidth(modelLabel, previewX1 - previewX0 - 6);
+		graphics.centeredText(this.font, modelLabel, (previewX0 + previewX1) / 2, previewY1 - 12, WHITE);
 
 		// look title
 		String lookTitle = "Look — " + MorphManager.displayName(effectiveModel()) + (lookPages > 1 ? "  (" + (lookPage + 1) + "/" + lookPages + ")" : "");

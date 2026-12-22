@@ -4,12 +4,14 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AvatarRendererMixin",
+		"CameraMixin",
 		"EnderDragonRendererMixin",
 		"EntityRenderDispatcherMixin",
 		"EntityRendererMixin",
 		"InventoryScreenMixin",
 		"LevelExtractorMixin",
 		"LivingEntityRendererMixin",
+		"ModelMixin",
 		"ParrotOnShoulderLayerMixin"
 	],
 	"injectors": {

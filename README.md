@@ -51,3 +51,24 @@ Needs JDK 25. Output: `build/libs/entitymorph-1.0.0.jar`. Requires Fabric Loader
 | `AvatarRendererMixin` | `extractRenderState` (skin), `renderRightHand`/`renderLeftHand` (first-person) |
 | `EntityRendererMixin` | `extractRenderState` — tags the state with the texture override |
 | `LivingEntityRendererMixin` | `getRenderType` — applies the texture override (`require = 0`) |
+
+## First Person Model support
+
+Optional, no extra dependency: when [First Person Model](https://github.com/tr7zw/FirstPersonModel) is installed,
+your morph is drawn as your first-person body.
+
+- The morph's head is hidden while it's your body (any model: parts named `head`, plus beaks, snouts, ears, horns, necks…).
+  Inventory and other previews keep the head.
+- Morphs longer than a player are pushed further behind the camera, by half the difference in hitbox width,
+  through First Person's offset API, so their front lines up where a player's would.
+
+## Camera: Model eyes
+
+In the editor for yourself, **Camera: Model eyes** puts your view at the morph's eye height (low as a
+chicken, high as a ghast). It follows Size and Baby, and keeps your crouch/swim ratio. Aiming and reach
+are still worked out from your real player eyes, since the server decides those.
+
+## Custom scale
+
+Size → **Custom scale** shows a slider from 1/16× to 16× the model's normal size (steps of an eighth of a doubling,
+1× in the middle).

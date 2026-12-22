@@ -18,6 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 
+import dev.entitymorph.compat.FirstPersonCompat;
+import dev.entitymorph.compat.HeadCulling;
 import dev.entitymorph.config.MorphEntry;
 import dev.entitymorph.render.DragonAnimator;
 import dev.entitymorph.render.MorphManager;
@@ -51,6 +53,9 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
 	private void entitymorph$ridingPose(CallbackInfoReturnable<S> cir, @Local(argsOnly = true) Entity entity) {
 		Entity source = MorphManager.sourceOf(entity);
 		if (source == entity) return;
+		// First Person Model: hide the morph's head while it's drawn as your own body.
+		boolean firstPerson = FirstPersonCompat.isFirstPersonBody(source);
+		((FabricRenderState) cir.getReturnValue()).setData(HeadCulling.HIDE_HEAD, firstPerson ? Boolean.TRUE : null);
 		Entity vehicle = source.getVehicle();
 		boolean sit = vehicle != null && RidingPose.riderSits(vehicle);
 		if (sit) RidingPose.markPassenger(cir.getReturnValue());

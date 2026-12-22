@@ -117,6 +117,8 @@ public class MouthItemLayer extends RenderLayer<LivingEntityRenderState, EntityM
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, LivingEntityRenderState state, float yRot, float xRot) {
 		ItemStackRenderState item = ((FabricRenderState) state).getData(MOUTH_ITEM);
 		if (item == null || item.isEmpty()) return;
+		// First Person: the head is culled, so don't leave the item floating in front of the camera.
+		if (mode == Mode.MOUTH && dev.entitymorph.compat.HeadCulling.shouldHide(state)) return;
 
 		if (mode == Mode.CARRY) {
 			// Same spot the enderman holds its block: in front of the body, between the hands.
