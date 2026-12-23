@@ -70,7 +70,7 @@ public abstract class AvatarRendererMixin<AvatarlikeEntity extends Avatar & Clie
 		((FabricRenderState) state).setData(left ? MorphSkins.SHOULDER_LEFT : MorphSkins.SHOULDER_RIGHT, render);
 	}
 
-	@Inject(method = {"renderRightHand", "renderLeftHand"}, at = @At("HEAD"), cancellable = true)
+	@Inject(method = {"submitRightHand", "submitLeftHand"}, at = @At("HEAD"), cancellable = true)
 	private void entitymorph$hideHand(PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier skin, boolean sleeve, CallbackInfo ci) {
 		MorphEntry e = MorphSkins.localPlayerEntry();
 		if (e != null && Minecraft.getInstance().player != null && !MorphManager.isPlayerModel(e, Minecraft.getInstance().player)) {
@@ -78,7 +78,7 @@ public abstract class AvatarRendererMixin<AvatarlikeEntity extends Avatar & Clie
 		}
 	}
 
-	@ModifyVariable(method = {"renderRightHand", "renderLeftHand"}, at = @At("HEAD"), argsOnly = true)
+	@ModifyVariable(method = {"submitRightHand", "submitLeftHand"}, at = @At("HEAD"), argsOnly = true)
 	private Identifier entitymorph$handSkin(Identifier skin) {
 		MorphEntry e = MorphSkins.localPlayerEntry();
 		if (e == null) return skin;

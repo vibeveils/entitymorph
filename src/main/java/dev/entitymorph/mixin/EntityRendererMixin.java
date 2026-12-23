@@ -49,7 +49,7 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
 	 * sit when their render state says "passenger". The morph itself never rides anything, so copy
 	 * the real entity's riding state once the whole extraction chain has finished.
 	 */
-	@Inject(method = "createRenderState", at = @At("RETURN"), require = 0)
+	@Inject(method = "createRenderState(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;", at = @At("RETURN"), require = 0)
 	private void entitymorph$ridingPose(CallbackInfoReturnable<S> cir, @Local(argsOnly = true) Entity entity) {
 		Entity source = MorphManager.sourceOf(entity);
 		if (source == entity) return;

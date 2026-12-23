@@ -16,7 +16,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -328,18 +328,21 @@ public class MorphEditorScreen extends Screen {
 		addRenderableWidget(browse);
 
 		int uw = (optW - 8) / 3;
-		addRenderableWidget(Button.builder(Component.literal("Skins folder"), b -> com.mojang.blaze3d.Blaze3D.openPath(MorphConfig.skinsDir()))
-				.pos(optX, rowC).size(uw, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Folder"), b -> com.mojang.blaze3d.Blaze3D.openPath(MorphConfig.skinsDir()))
+				.pos(optX, rowC).size(uw, 20)
+				.tooltip(Tooltip.create(Component.literal("Open the skins folder"))).build());
 		Button me = Button.builder(Component.literal("Edit me"), b -> {
 					if (minecraft != null && minecraft.player != null) minecraft.gui.setScreen(new MorphEditorScreen(parent, minecraft.player));
 				})
-				.pos(optX + uw + 4, rowC).size(uw, 20).build();
+				.pos(optX + uw + 4, rowC).size(uw, 20)
+				.tooltip(Tooltip.create(Component.literal("Change your own look instead"))).build();
 		me.active = minecraft != null && minecraft.player != null && minecraft.player != target;
 		addRenderableWidget(me);
-		addRenderableWidget(Button.builder(Component.literal("All saved…"), b -> {
+		addRenderableWidget(Button.builder(Component.literal("Saved"), b -> {
 					if (minecraft != null) minecraft.gui.setScreen(new MorphListScreen(this));
 				})
-				.pos(optX + 2 * (uw + 4), rowC).size(optW - 2 * (uw + 4), 20).build());
+				.pos(optX + 2 * (uw + 4), rowC).size(optW - 2 * (uw + 4), 20)
+				.tooltip(Tooltip.create(Component.literal("List every saved morph in this world"))).build());
 	}
 
 	private void refilter() {
@@ -419,8 +422,8 @@ public class MorphEditorScreen extends Screen {
 	// ---------------------------------------------------------------- render
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
 		// header
 		String name = target.getDisplayName().getString();
@@ -435,8 +438,8 @@ public class MorphEditorScreen extends Screen {
 			if (shown == null) shown = target;
 			float h = Math.max(shown.getBbHeight(), shown.getBbWidth() * 0.8F);
 			int size = (int) Math.max(4, Math.min(120, (previewY1 - previewY0) * 0.6F / Math.max(0.3F, h)));
-			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, previewX0, previewY0, previewX1, previewY1,
-					size, 0.0625F, mouseX, mouseY, target);
+			EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, previewX0, previewY0, previewX1, previewY1,
+					size, 0.0625F, target);
 		} else {
 			graphics.centeredText(this.font, "Entity is gone", (previewX0 + previewX1) / 2, (previewY0 + previewY1) / 2, RED);
 		}
@@ -456,7 +459,7 @@ public class MorphEditorScreen extends Screen {
 			status = "This model can't be created on the client.";
 			color = RED;
 		} else if (draft.skinType == MorphEntry.SkinType.DEFAULT) {
-			status = "Texture: the model's own (variants apply).";
+			status = "Uses the model's own texture.";
 			color = GREY;
 		} else if (!draft.hasSkin()) {
 			status = "Enter a value and press Load.";

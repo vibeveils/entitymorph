@@ -111,8 +111,8 @@ public class MorphListScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, "Saved morphs — " + MorphConfig.scopeLabel(), this.width / 2, 12, WHITE);
 		if (rows.isEmpty()) {
 			graphics.centeredText(this.font, "Nothing saved here yet. Look at an entity and press the Edit Morph key.", this.width / 2, this.height / 2, GREY);

@@ -129,7 +129,7 @@ public final class DragonAnimator {
 			double dz = src.getZ() - src.zo;
 			double horizontal = Math.sqrt(dx * dx + dz * dz);
 			float step = 0.2F / ((float) horizontal * 10.0F + 1.0F);
-			step *= (float) Math.pow(2.0, Mth.clamp(dy, -1.0, 1.0));
+			step *= (float) Math.pow(2.0, Math.clamp(dy, -1.0, 1.0));
 			// Standing still on the ground: slow idle flap like a perched dragon.
 			if (src.onGround() && horizontal < 0.01) step = 0.05F;
 			flapField.setFloat(proxy, flap + step);

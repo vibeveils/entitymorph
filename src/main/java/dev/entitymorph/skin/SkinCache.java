@@ -26,7 +26,8 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 import dev.entitymorph.EntityMorphClient;
@@ -49,6 +50,20 @@ public final class SkinCache {
 		volatile Resolved resolved;
 		volatile String error;
 		Identifier registered;
+		TextureResources texture;
+
+		/** Takes the texture out of the game and frees it. Runs on the client thread. */
+		void release() {
+			if (registered == null) return;
+			Identifier id = registered;
+			TextureResources old = texture;
+			registered = null;
+			texture = null;
+			Minecraft.getInstance().execute(() -> {
+				Minecraft.getInstance().getTextureManager().release(id);
+				old.close();
+			});
+		}
 	}
 
 	private static final Map<String, Slot> SLOTS = new ConcurrentHashMap<>();
@@ -103,18 +118,12 @@ public final class SkinCache {
 	public static void invalidate(MorphEntry e) {
 		if (e == null || !e.hasSkin()) return;
 		Slot slot = SLOTS.remove(key(e));
-		if (slot != null && slot.registered != null) {
-			Identifier id = slot.registered;
-			Minecraft.getInstance().execute(() -> Minecraft.getInstance().getTextureManager().release(id));
-		}
+		if (slot != null) slot.release();
 	}
 
 	public static void clearAll() {
 		for (Slot slot : SLOTS.values()) {
-			if (slot.registered != null) {
-				Identifier id = slot.registered;
-				Minecraft.getInstance().execute(() -> Minecraft.getInstance().getTextureManager().release(id));
-			}
+			slot.release();
 		}
 		SLOTS.clear();
 	}
@@ -158,13 +167,11 @@ public final class SkinCache {
 	}
 
 	private static void upload(Slot slot, Loaded loaded) {
-		try {
-			NativeImage image = NativeImage.read(new ByteArrayInputStream(loaded.png));
+		try (NativeImage image = NativeImage.read(new ByteArrayInputStream(loaded.png))) {
 			Identifier id = Identifier.fromNamespaceAndPath(EntityMorphClient.MOD_ID, "dynamic/skin_" + (counter++));
-			DynamicTexture texture = new DynamicTexture("EntityMorph " + loaded.label, image.getWidth(), image.getHeight(), true);
-			Minecraft.getInstance().getTextureManager().register(id, texture);
-			texture.setPixels(image);
-			texture.upload();
+			TextureResources texture = TextureResources.from2dImage(() -> "EntityMorph " + loaded.label, image);
+			Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
+			slot.texture = texture;
 			slot.registered = id;
 			slot.resolved = new Resolved(id, loaded.slim);
 			slot.status = Status.READY;

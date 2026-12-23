@@ -663,27 +663,35 @@ public final class MorphManager {
 		}
 	}
 
-	private static @Nullable Field[] fluidFields;
+	private static @Nullable Field fluidInteraction;
+	private static @Nullable Field fluidTrackers;
+	private static boolean fluidLooked;
 
-	/** isInWater / isUnderWater are cached flags updated in the entity's own tick; copy them from the source. */
+	/**
+	 * isInWater / isUnderWater answer from the fluids found during the entity's own tick. Proxies never
+	 * tick, so give them the source's list.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void copyFluidState(Entity from, Entity to) {
-		if (fluidFields == null) {
-			List<Field> fs = new ArrayList<>();
-			for (String name : new String[]{"wasTouchingWater", "wasEyeInWater"}) {
-				try {
-					Field f = Entity.class.getDeclaredField(name);
-					if (f.getType() == boolean.class) {
-						f.setAccessible(true);
-						fs.add(f);
-					}
-				} catch (NoSuchFieldException | RuntimeException ignored) {
-				}
+		if (!fluidLooked) {
+			fluidLooked = true;
+			try {
+				Field interaction = Entity.class.getDeclaredField("fluidInteraction");
+				Field trackers = interaction.getType().getDeclaredField("fluidTrackers");
+				interaction.setAccessible(true);
+				trackers.setAccessible(true);
+				fluidInteraction = interaction;
+				fluidTrackers = trackers;
+			} catch (NoSuchFieldException | RuntimeException e) {
+				EntityMorphClient.LOGGER.warn("Fluid state access not found; morphs won't react to water", e);
 			}
-			fluidFields = fs.toArray(new Field[0]);
 		}
+		if (fluidInteraction == null || fluidTrackers == null) return;
 		try {
-			for (Field f : fluidFields) f.setBoolean(to, f.getBoolean(from));
-		} catch (IllegalAccessException ignored) {
+			List target = (List) fluidTrackers.get(fluidInteraction.get(to));
+			target.clear();
+			target.addAll((List) fluidTrackers.get(fluidInteraction.get(from)));
+		} catch (IllegalAccessException | ClassCastException ignored) {
 		}
 	}
 

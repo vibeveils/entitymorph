@@ -1,4 +1,4 @@
-# Entity Morph (Fabric, Minecraft 26.3, client-only)
+# Entity Morph (Fabric, Minecraft 26.4 and 26.4.1, client-only)
 
 Render any player or entity — including yourself — as a different entity model, with a custom skin.
 Everything is local: other players see nothing, and no server mod is needed.
@@ -40,7 +40,7 @@ Entries are keyed by entity UUID, so a named pet or a player keeps its morph acr
 ./gradlew build
 ```
 
-Needs JDK 25. Output: `build/libs/entitymorph-1.0.0.jar`. Requires Fabric Loader ≥ 0.19.5 and Fabric API for 26.3.
+Needs JDK 25. Output: `build/libs/entitymorph-1.1.2.jar`. Requires Fabric Loader ≥ 0.20.1 and Fabric API for 26.4 or 26.4.1.
 
 ## Hooks (for maintenance)
 

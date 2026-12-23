@@ -67,7 +67,7 @@ public class ModelListWidget extends AbstractSelectionList<ModelListWidget.Row> 
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int x = getContentX();
 			int y = getContentY();
 			int w = getContentWidth();
