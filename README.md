@@ -46,11 +46,16 @@ Needs JDK 25. Output: `build/libs/entitymorph-1.1.2.jar`. Requires Fabric Loader
 
 | Mixin | Target |
 |---|---|
-| `EntityRenderDispatcherMixin` | `extractEntity(Entity, float)` — swaps in the proxy |
-| `InventoryScreenMixin` | `extractEntityInInventoryFollowsMouse` — swaps in the proxy |
-| `AvatarRendererMixin` | `extractRenderState` (skin), `renderRightHand`/`renderLeftHand` (first-person) |
-| `EntityRendererMixin` | `extractRenderState` — tags the state with the texture override |
+| `EntityRenderDispatcherMixin` | `extractEntity(Entity, float)` — swaps in the proxy; `submit` — remembers the camera for shoulder morphs (`require = 0`) |
+| `EntityPortraitWidgetMixin` | `extractRenderState(Entity)` — swaps in the proxy for the inventory, mount inventory and editor paper-dolls |
+| `LevelExtractorMixin` | `extractPlayerState` — turns the swap off while the first-person hands are extracted |
+| `AvatarRendererMixin` | `extractRenderState` (skin, shoulder parrots), `submitRightHand`/`submitLeftHand` (first-person) |
+| `ParrotOnShoulderLayerMixin` | `submitOnShoulder` — draws a morphed shoulder parrot as its morph |
+| `EntityRendererMixin` | `extractRenderState` — tags the state with the texture override, dragon scale and mouth items, and attaches leads to the morph (lead hook `require = 0`); `createRenderState` — riding pose and first-person head hiding (`require = 0`) |
 | `LivingEntityRendererMixin` | `getRenderType` — applies the texture override (`require = 0`) |
+| `EnderDragonRendererMixin` | `submit` — applies the morph's size to the dragon (`require = 0`) |
+| `ModelMixin` | `setupAnim` — hides the morph's head for First Person Model (`require = 0`) |
+| `CameraMixin` | `Entity.getEyeHeight()` calls in `Camera` — uses the morph's eye height for Camera: Model eyes (`require = 0`) |
 
 ## First Person Model support
 
